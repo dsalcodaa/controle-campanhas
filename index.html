@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Campanhas</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--tinta:#17252a;--fraco:#55676d;--linha:#dce4e5;--fundo:#f1f5f5;--papel:#fff;--rio:#0e3438;--cor:#0b6b60;--cor-clara:#dcefeb;--sol:#f2b632;--alerta:#8a4b00;--alerta-clara:#fdf0dc;--erro:#a3231f;
+--titulo:Bahnschrift,"DIN Alternate","Segoe UI Semibold","Segoe UI",sans-serif;--texto:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 var(--texto);display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+aside{background:var(--rio);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.marca{display:flex;gap:12px;align-items:center;font:600 17px/1.15 var(--titulo);padding:0 8px}
+nav{display:grid;gap:2px}
+nav a{color:#c3d6d6;text-decoration:none;padding:9px 12px;border-radius:6px;display:flex;justify-content:space-between}
+nav a:hover{background:#ffffff14;color:#fff}
+nav a[aria-current]{background:#fff;color:var(--rio);font-weight:600}
+#qtd{font-variant-numeric:tabular-nums}
+aside .botao{margin-top:auto;text-align:center;background:var(--sol);border-color:var(--sol);color:#2b1f00;font-weight:600}
+main{padding:28px 32px 48px;max-width:1500px;width:100%}
+h1{font:600 30px/1.15 var(--titulo);margin:0 0 6px;text-wrap:balance}h2{font:600 19px/1.25 var(--titulo);margin:0}
+.sub{color:var(--fraco);margin:0 0 20px;max-width:80ch}
+.volta{display:inline-block;margin:0 0 10px}
+.topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:30px 0 12px}
+.topo .fim{margin-left:auto}
+button,.botao{font:inherit;border:1px solid #b4c3c5;background:var(--papel);color:var(--tinta);border-radius:6px;padding:7px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.botao:hover{border-color:var(--cor)}
+.principal{background:var(--cor);border-color:var(--cor);color:#fff}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+input,textarea,select{font:inherit;padding:7px 10px;border:1px solid #b4c3c5;border-radius:6px;background:#fff;color:inherit}
+input[type=search]{width:260px;max-width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--cor);cursor:pointer;margin:0}
+.opcoes{display:inline-flex;flex-wrap:wrap;border:1px solid #b4c3c5;border-radius:6px;background:var(--papel);overflow:hidden}
+.opcoes button{border:0;border-radius:0;background:none}.opcoes button+button{border-left:1px solid var(--linha)}
+.opcoes button[aria-pressed=true]{background:var(--rio);color:#fff}.opcoes button:focus-visible{outline-offset:-3px}
+.quadro{background:var(--papel);border:1px solid var(--linha);border-radius:8px;overflow:auto}
+.rolagem{max-height:74vh}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-size:13px;color:var(--fraco);font-weight:600;position:sticky;top:0;background:#f8fafa;z-index:1;white-space:nowrap}
+th button{border:0;background:none;padding:0;color:inherit;font-weight:inherit}th button:hover{color:var(--cor)}
+th[aria-sort] button{color:var(--tinta)}th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] button::after{content:" ▴"}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover>td{background:#f8fbfb}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.c{text-align:center}
+.p{font:600 17px/1.3 var(--titulo);color:var(--fraco);width:44px;text-align:right}
+td a,.lk{color:var(--cor)}td b a{font-weight:600}
+small{color:var(--fraco)}
+.med{display:grid;gap:5px;min-width:130px;justify-items:end}
+.med i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--cor);width:calc(var(--w)*100%);min-width:1px;justify-self:start}
+.tam{display:inline-flex;align-items:center;gap:5px;margin:1px 10px 1px 0;font-size:13px;white-space:nowrap}
+.tam svg{flex:none}.tam rect{fill:#c4d3d4;stroke:#7b9092}
+.tam.novo{color:var(--cor);font-weight:600}.tam.novo rect{fill:#8fcdc2;stroke:var(--cor)}
+.novo-s{background:var(--cor-clara);color:var(--cor);font-weight:600;border-radius:4px;padding:1px 7px;font-size:13px}
+.aviso{background:var(--alerta-clara);color:var(--alerta);border-radius:6px;padding:9px 13px;margin:0 0 14px}
+.av{color:var(--alerta);font-size:13px;display:block}
+.numeros{display:flex;flex-wrap:wrap;background:var(--papel);border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+.numeros div{flex:1 1 140px;padding:14px 18px;box-shadow:-1px -1px 0 var(--linha);color:var(--fraco);font-size:14px}
+.numeros b{display:block;font:600 25px/1.25 var(--titulo);color:var(--tinta);white-space:nowrap}
+.numeros small{display:block}
+.graf{padding:18px 18px 10px;overflow-x:auto}
+.cols{display:flex;gap:2px;height:190px;align-items:stretch;border-bottom:1px solid #9fb0b2;position:relative;min-width:max-content;width:100%}
+.cols::before{content:attr(data-max);position:absolute;inset:0 0 auto;border-top:1px dashed var(--linha);font-size:12px;color:var(--fraco);pointer-events:none}
+.cols>span{flex:1 0 12px;display:flex;align-items:flex-end;justify-content:center;padding-top:20px;max-width:64px}
+.cols>span:hover i,.cols>span:focus-visible i{background:var(--rio)}
+.cols i{display:block;width:100%;max-width:24px;height:calc(var(--h)*100%);background:var(--cor);border-radius:4px 4px 0 0}
+.eixo{display:flex;gap:2px;font-size:12px;color:var(--fraco);min-width:max-content;width:100%}.eixo span{flex:1 0 12px;max-width:64px;width:0;text-align:center;white-space:nowrap;display:flex;justify-content:center}
+.mini{display:flex;gap:1px;height:30px;align-items:flex-end;width:130px}.mini i{flex:1;background:#7fb5ad;height:calc(var(--h)*100%);min-height:1px}
+.det>td{background:#f4f8f8!important;padding:4px 12px 14px 56px}.det table{background:var(--papel);border:1px solid var(--linha)}.det th{position:static}
+.ab{border:0;background:none;padding:0;color:var(--cor);text-decoration:underline;font-size:13px}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:0 24px}.dois>*{min-width:0}.dois td,.dois th{padding-inline:9px}.dois .med{min-width:84px}.dois .p{width:34px}
+.bs td{padding:8px 12px}.bs td:nth-child(2){width:38%;vertical-align:middle}.bs i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--cor);width:calc(var(--w)*100%);min-width:1px}.quadro>details{padding:0 12px 12px;border-top:1px solid var(--linha)}summary{cursor:pointer;padding-top:10px}.alto{max-height:420px;overflow:auto}
+.vazio{padding:36px;text-align:center;color:var(--fraco)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:16px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--fraco)}.form input{color:var(--tinta);font-size:15px}
+#dica{position:fixed;z-index:9;background:var(--rio);color:#fff;padding:7px 11px;border-radius:6px;font-size:13px;white-space:pre-line;pointer-events:none;max-width:280px}#dica:empty{display:none}
+#msg{position:fixed;right:20px;bottom:20px;max-width:440px;background:var(--tinta);color:#fff;padding:12px 16px;border-radius:8px;white-space:pre-line;z-index:5}
+#msg.erro{background:var(--erro)}#msg:empty{display:none}
+body.solta main{outline:3px dashed var(--cor);outline-offset:-8px}
+td input.vl{width:112px;text-align:right;padding:5px 8px}
+.folha{background:#fff;border:1px solid var(--linha);border-radius:4px;padding:34px 38px;max-width:860px;margin:0 0 24px;font-size:13px;line-height:1.35}
+.folha header{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;border-bottom:3px solid var(--rio);padding-bottom:10px;margin-bottom:12px}
+.folha h1{font-size:22px;margin:2px 0 0}.folha h2{font-size:14px;margin:14px 0 5px}.folha header p{margin:0;color:var(--fraco)}.folha header p:last-child{text-align:right;white-space:nowrap}
+.fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 20px;margin:0 0 12px}.fatos div{min-width:0;overflow-wrap:anywhere}.fatos dt{color:var(--fraco);font-size:12px}.fatos dd{margin:0;font-weight:600}
+.folha .numeros div{padding:8px 12px;flex-basis:100px;font-size:12px}.folha .numeros b{font-size:18px}.folha .numeros+.numeros{margin-top:8px}
+.folha .pares{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.folha section{break-inside:avoid;min-width:0}
+.folha td,.folha th{padding:4px 6px;font-size:12px}.folha th{position:static}.folha .bs td{padding:3px 6px 3px 0}.folha .bs td:nth-child(2){width:32%}.folha .bs i{height:7px}.folha tr{break-inside:avoid}
+.folha footer{color:var(--fraco);font-size:11px;border-top:1px solid var(--linha);margin-top:14px;padding-top:7px}.folha footer p{margin:0 0 3px}
+@page{size:A4;margin:11mm}
+@media print{html,body{background:#fff}body{display:block}aside,.nao,#msg,#dica{display:none!important}main{padding:0;max-width:none}.folha{border:0;padding:0;margin:0;max-width:none;break-after:page}.folha:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.quadro{overflow:visible;max-height:none}.folha a{color:inherit;text-decoration:none}}
+::view-transition-group(*){animation-duration:.45s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media(max-width:860px){body{display:block}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:12px}nav{order:3;display:flex;flex-wrap:wrap;flex-basis:100%}nav a{gap:6px;padding:8px 10px}aside .botao{margin:0 0 0 auto}main{padding:20px 14px}h1{font-size:25px}.det>td{padding-left:12px}}
+</style>
+</head>
+<body>
+<aside><div class="marca"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#f2b632" stroke-width="2" aria-hidden="true"><path d="M1 2h32v6H1zM1 13h15v19H1zM21 13h12v19H21z"/></svg>Controle de Campanhas</div>
+<nav aria-label="Principal"><a href="#campanhas">Campanhas</a><a href="#agencias">Agências</a><a href="#sites">Portais</a><a href="#publico">Público</a><a href="#conferir">Conferir <span id="qtd"></span></a></nav>
+<label class="botao" tabindex="0" id="enviar">Importar arquivos<input type="file" id="arq" accept=".pdf,.xlsx" multiple hidden></label></aside>
+<main id="tela" tabindex="-1"></main><div id="msg" role="status" aria-live="polite"></div><div id="dica" role="tooltip"></div>
+<script>
+const $=s=>document.querySelector(s), tela=$('#tela');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=v=>v==null?'–':(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const reais=v=>v==null?'':(v/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const dt=s=>s?s.split('-').reverse().join('/'):'–';
+const num=v=>v==null?'–':Math.round(v).toLocaleString('pt-BR');
+const curto=v=>v.toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:1});
+const pct=(v,d=2)=>v==null?'–':(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const cnpj=c=>e((c||'').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'))||'–';
+const plano=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ETAPAS=[['codigo','Código no site'],['pedido_gam','Pedido no GAM'],['home','Banner na home'],['interna','Banner na interna'],['comprovante','Comprovante']];
+const BAIXA=100, MIN_CTR=1000;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+let tempo, ano='', metrica='imp';
+function msg(t,erro){$('#msg').textContent=t;$('#msg').className=erro?'erro':'';clearTimeout(tempo);tempo=setTimeout(()=>$('#msg').textContent='',erro?12000:6000)}
+async function api(cam,corpo,cab={}){
+  const r=await fetch('/api/'+cam,corpo===undefined?{}:{method:'POST',headers:{'X-Controle':'1',...cab},body:corpo instanceof Blob?corpo:JSON.stringify(corpo)}).catch(()=>{throw Error('A plataforma não respondeu. A janela preta do ABRIR.bat ainda está aberta?')});
+  const j=await r.json(); if(!r.ok)throw Error(j.erro||'Erro'); return j}
+
+// ---------- peças ----------
+const tam=(t,novo)=>{const [w,h]=t.split('x').map(x=>Math.min(1200,Math.max(40,+x))/32);return `<span class="tam ${novo?'novo':''}" ${novo?'title="Primeira vez deste tamanho neste portal"':''}><svg width="${w+1}" height="${h+1}" aria-hidden="true"><rect x=".5" y=".5" width="${w}" height="${h}"/></svg>${e(t)}</span>`};
+const tams=l=>l.map(f=>tam(f.t,f.novo)).join('')||'<span class="av">sem tamanho</span>';
+const pdf=p=>`<a href="/pdf/${p.arquivo_id}#page=${p.pagina}" target="_blank" rel="noopener">${e(p.numero)}</a>`;
+const alertas=p=>p.conferida?'':p.alertas.map(a=>`<span class="av">${e(a)}</span>`).join('');
+const med=(txt,v,max)=>`<span class="med">${txt}<i style="--w:${max?v/max:0}"></i></span>`;
+const numeros=l=>`<div class="numeros">${l.filter(Boolean).map(([v,r,s])=>`<div><b>${v}</b>${r}${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
+const opcoes=(id,l,atual,r)=>`<span class="opcoes" id="${id}" role="group" aria-label="${r}">${l.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k==atual}">${t}</button>`).join('')}</span>`;
+const aoEscolher=(id,f)=>$('#'+id).onclick=ev=>{const k=ev.target.dataset.k;if(k===undefined)return;$('#'+id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==ev.target));f(k)};
+const agencias=s=>e((s||'').split(',').join(', '));
+const linkGam=p=>`<a href="https://admanager.google.com/21799500428#delivery/order/order_overview/order_id=${p.id}" target="_blank" rel="noopener">${e(p.nome)}</a>`;
+const ctr=o=>o.imp?o.cli/o.imp:null, ctrOrdem=o=>o.imp>=MIN_CTR?o.cli/o.imp:-1;
+
+// cols: {r:título, f:linha=>html, v:linha=>valor de ordenação, n:número}. detalhe(linha) abre uma linha extra.
+function tabela(alvo,cols,linhas,{ordem=0,cresce=false,pos=false,busca,textoBusca,detalhe,nome}={}){
+  const el=$(alvo);let k=ordem,asc=cresce,abertas=new Set();
+  el.className='quadro'+(linhas.length>12?' rolagem':'');
+  const pinta=()=>{
+    const v=cols[k]?.v,L=v?[...linhas].sort((a,b)=>{const x=v(a)??-Infinity,y=v(b)??-Infinity,r=typeof x=='string'||typeof y=='string'?String(x).localeCompare(String(y),'pt-BR'):x-y;return asc?r:-r}):[...linhas];
+    const q=plano(busca?$(busca).value:''),P=L.map((l,i)=>[l,i]).filter(([l])=>!q||plano(textoBusca(l)).includes(q));
+    if(busca&&$(busca+'-n'))$(busca+'-n').textContent=`${P.length} de ${linhas.length}`;
+    el.innerHTML=`<table><thead><tr>${pos?'<th class="p"></th>':''}${cols.map((c,i)=>`<th class="${c.n?'n':''}" ${i==k&&c.v?`aria-sort="${asc?'ascending':'descending'}"`:''}>${c.v?`<button data-o="${i}">${c.r}</button>`:c.r}</th>`).join('')}</tr></thead><tbody>${P.map(([l,i])=>`<tr ${nome?`style="view-transition-name:${nome(l)}"`:''}>${pos?`<td class="p">${i+1}</td>`:''}${cols.map(c=>`<td class="${c.n?'n':''}">${c.f(l)}</td>`).join('')}</tr>${detalhe&&abertas.has(l)?`<tr class="det"><td colspan="${cols.length+(pos?1:0)}">${detalhe(l)}</td></tr>`:''}`).join('')||`<tr><td class="vazio" colspan="${cols.length+1}">Nada com esse filtro.</td></tr>`}</tbody></table>`;
+    el.querySelectorAll('[data-ab]').forEach((b,i)=>{const l=P[i][0];b.setAttribute('aria-expanded',abertas.has(l));b.onclick=()=>{abertas.has(l)?abertas.delete(l):abertas.add(l);const y=el.scrollTop;pinta();el.scrollTop=y;el.querySelectorAll('[data-ab]')[i].focus()}});
+    el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;asc=o==k?!asc:!cols[o].n;k=o;pinta();el.querySelector(`[data-o="${o}"]`).focus()})};
+  if(busca)$(busca).oninput=pinta;
+  pinta();
+  return {ordena(i){k=i;asc=false;pinta()}}}
+const campoBusca=(id,t)=>`<input type="search" id="${id}" placeholder="${t}" aria-label="${t}"><span id="${id}-n" class="sub" style="margin:0"></span>`;
+
+function porMes(linhas){
+  const m={};linhas.forEach(l=>{const c=(l.inicio||'').slice(0,7);if(!c)return;const o=m[c]??={mes:c,imp:0,cli:0,ped:0};o.imp+=l.imp;o.cli+=l.cli;o.ped++});
+  const k=Object.keys(m).sort(),saida=[];if(!k.length)return saida;
+  let [a,b]=k[0].split('-').map(Number);const fim=k.at(-1);
+  for(;;){const c=`${a}-${String(b).padStart(2,'0')}`;saida.push(m[c]||{mes:c,imp:0,cli:0,ped:0});if(c>=fim)break;if(++b>12){b=1;a++}}
+  return saida}
+const nomeMes=c=>MES[c.slice(5,7)-1]+'/'+c.slice(2,4);
+function grafico(M,k,rotulo){
+  if(!M.length)return '<div class="quadro vazio">Sem pedidos do Ad Manager neste período.</div>';
+  const max=Math.max(...M.map(m=>m[k]),1);
+  return `<div class="quadro"><div class="graf"><div class="cols" data-max="${curto(max)}">${M.map(m=>`<span tabindex="0" data-dica="${nomeMes(m.mes)}\n${num(m.imp)} impressões\n${num(m.cli)} cliques\n${num(m.ped)} pedidos"><i style="--h:${m[k]/max}"></i></span>`).join('')}</div><div class="eixo">${M.map((m,i)=>`<span>${M.length<=14||(i==0&&!M.slice(1,4).some(x=>/-0[17]$/.test(x.mes)))||m.mes.endsWith('-01')||m.mes.endsWith('-07')?nomeMes(m.mes):''}</span>`).join('')}</div></div>
+  <details style="padding:0 18px 12px"><summary class="lk">Ver ${rotulo} em tabela</summary><table><thead><tr><th>Mês</th><th class="n">Impressões</th><th class="n">Cliques</th><th class="n">Pedidos</th></tr></thead><tbody>${M.map(m=>`<tr><td>${nomeMes(m.mes)}</td><td class="n">${num(m.imp)}</td><td class="n">${num(m.cli)}</td><td class="n">${m.ped}</td></tr>`).join('')}</tbody></table></details></div>`}
+const mostraDica=ev=>{const t=ev.target.closest?.('[data-dica]'),d=$('#dica');d.textContent=t?t.dataset.dica:'';if(!t)return;
+  const r=t.getBoundingClientRect(),x=ev.clientX||r.x+r.width/2,y=ev.clientY||r.y+40;d.style.left=Math.min(x+14,innerWidth-d.offsetWidth-8)+'px';d.style.top=Math.max(8,y-d.offsetHeight-12)+'px'};
+addEventListener('mousemove',mostraDica);addEventListener('focusin',mostraDica);
+
+// ---------- dados do painel ----------
+async function painel(){
+  const d=await api('painel');
+  d.pedidos=d.pedidos.map(([ag,camp,site,inicio,imp,cli,fmt])=>({ag,camp,site,inicio,imp,cli,fmt}));
+  d.pis=d.pis.map(([ag,camp,site,inicio,total,liquido])=>({ag,camp,site,inicio,total,liquido}));
+  d.anos=[...new Set([...d.pedidos,...d.pis].filter(p=>p.ag).map(p=>(p.inicio||'').slice(0,4)))].filter(Boolean).sort().reverse();
+  if(ano&&!d.anos.includes(ano))ano='';
+  return d}
+const noAno=l=>l.filter(p=>!ano||(p.inicio||'').startsWith(ano));
+const seletorAno=d=>opcoes('ano',[['','Todos os anos'],...d.anos.slice().reverse().map(a=>[a,a])],ano,'Ano');
+function agrupa(linhas,chave){
+  const m=new Map();
+  for(const p of linhas){const k=p[chave];if(k==null||k==='')continue;let o=m.get(k);if(!o)m.set(k,o={k,imp:0,cli:0,ped:0,baixa:0,camps:new Set,sites:new Set,linhas:[],inicio:p.inicio});
+    o.imp+=p.imp;o.cli+=p.cli;o.ped++;o.baixa+=p.imp<BAIXA;o.camps.add(p.camp);if(p.site)o.sites.add(p.site);o.linhas.push(p);if(p.inicio>o.inicio)o.inicio=p.inicio}
+  return [...m.values()]}
+const METRICAS=[['imp','Impressões',o=>o.imp],['cli','Cliques',o=>o.cli],['ctr','CTR',ctrOrdem],['camp','Campanhas',o=>o.camps.size],['site','Portais',o=>o.sites.size],['ped','Pedidos',o=>o.ped]];
+
+// ---------- público ----------
+const DIAS=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'];
+const semNome={cidade:'Cidade não identificada',sistema:'Não identificado (inclui computador)'};
+function barras(l,total,rot=x=>e(x)){const max=Math.max(...l.map(x=>x[1]),1);
+  return `<table class="bs"><tbody>${l.map(([n,s,p])=>`<tr><td>${rot(n)}${p?`<br><small>${e(p)}</small>`:''}</td><td><i style="--w:${s/max}"></i></td><td class="n">${pct(s/total,1)}</td><td class="n">${num(s)}</td></tr>`).join('')}</tbody></table>`}
+async function publico(alvo,filtro){
+  const el=$(alvo);el.innerHTML='<div class="quadro vazio">Somando…</div>';
+  const r=await api('publico?'+new URLSearchParams(Object.entries(filtro).filter(x=>x[1]))),D=r.dims;
+  if(!document.contains(el))return;
+  if(!Object.keys(D).length){el.innerHTML='<div class="quadro vazio">Sem dados de público para esta seleção. Os relatórios do Ad Manager cobrem de 28/12/2023 em diante.</div>';return}
+  const parte=(d,n)=>D[d]?(D[d].linhas.filter(x=>x[0]==n).reduce((s,x)=>s+x[1],0))/D[d].total:null;
+  const cid=D.cidade,conhecido=cid?r.paises.reduce((s,x)=>s+x[1],0):0,br=cid&&(r.paises.find(x=>x[0]=='Brasil')?.[1]||0),mao=cid&&(cid.linhas.find(x=>x[0]=='Manaus'&&x[2]=='Brasil')?.[1]||0);
+  const so={};D.sistema?.linhas.forEach(([n,s])=>{const f=n.replace(/[\s\d._]+$/,'')||n;const o=so[f]??=[n&&f,0,[]];o[1]+=s;o[2].push([n,s])});
+  const dia=D.dia&&DIAS.map(d=>[d,D.dia.linhas.find(x=>x[0]==d)?.[1]||0]);
+  const caixa=(t,h,nota='')=>`<section><div class="topo"><h2>${t}</h2></div><div class="quadro">${h}</div>${nota?`<p class="sub" style="margin:8px 0 0">${nota}</p>`:''}</section>`;
+  const rotulo=d=>n=>e(n)||semNome[d]||'Não identificado';
+  el.innerHTML=numeros([[num(Math.max(...Object.values(D).map(d=>d.total))),'impressões no período'],D.dispositivo&&[pct(parte('dispositivo','Smartphone'),1),'em smartphone'],cid&&[pct(mao/cid.total,1),'em Manaus'],cid&&[pct(1-br/cid.total,1),'fora do Brasil ou sem país'],dia&&[e(dia.reduce((a,b)=>b[1]>a[1]?b:a)[0]),'dia com mais impressões']])
+  +`<div class="dois">`
+  +(D.dispositivo?caixa('Dispositivo',barras(D.dispositivo.linhas,D.dispositivo.total,rotulo('dispositivo'))):'')
+  +(dia?caixa('Dia da semana',barras(dia,D.dia.total)):'')
+  +(D.navegador?caixa('Navegador',barras(D.navegador.linhas,D.navegador.total,rotulo('navegador'))):'')
+  +(D.sistema?caixa('Sistema operacional',barras(Object.values(so).sort((a,b)=>b[1]-a[1]).map(x=>x.slice(0,2)),D.sistema.total,rotulo('sistema'))+`<details><summary class="lk">Ver por versão</summary>${barras(D.sistema.linhas.filter(x=>x[0]).slice(0,15),D.sistema.total)}</details>`):'')
+  +(cid?caixa('Cidades',`<div class="alto">${barras(cid.linhas,cid.total,rotulo('cidade'))}</div>`,`${num(cid.quantos)} cidades no total; aqui, as ${cid.linhas.length} maiores.`):'')
+  +(D.tamanho?caixa('Tamanho do banner exibido',`<div class="alto">${barras(D.tamanho.linhas.slice(0,30),D.tamanho.total,n=>/^\d+x\d+$/.test(n)?tam(n):e(n)||'Não identificado')}</div>`):'')
+  +(D.bloco?caixa('Blocos de anúncio',`<div class="alto">${barras(D.bloco.linhas,D.bloco.total,rotulo('bloco'))}</div>`,D.bloco.quantos>D.bloco.linhas.length?`${num(D.bloco.quantos)} blocos no total; aqui, os ${D.bloco.linhas.length} maiores.`:''):'')
+  +(cid?caixa('Países',barras(r.paises.map(([n,s])=>[n,s]),cid.total,n=>e(n)||'País não identificado')):'')+'</div>'
+  +`<p class="sub" style="margin-top:18px">Exibições de ${dt(Object.values(r.periodos).map(x=>x[0]).sort()[0])} a ${dt(Object.values(r.periodos).map(x=>x[1]).sort().at(-1))}. Pedidos que começaram antes disso têm aqui menos impressões do que no total do pedido.</p>`}
+async function publicoTela(){
+  const d=await painel();d.anos=d.anos.filter(a=>d.pedidos.some(p=>p.inicio?.startsWith(a)));if(!d.anos.includes(ano))ano='';
+  tela.innerHTML=`<h1>Público</h1><p class="sub">Onde, quando e em que aparelho os banners apareceram. O ano é o de início do pedido.</p><div class="barra">${seletorAno(d)}<select id="ag" aria-label="Agência" style="margin-left:auto"><option value="">Todas as agências</option>${Object.entries(d.agencias).filter(([k])=>k).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${e(k)}">${e(n)}</option>`).join('')}</select></div><div id="pub"></div>`;
+  const vai=()=>publico('#pub',{ano,agencia:$('#ag').value}).catch(x=>msg(x.message,1));
+  aoEscolher('ano',k=>{ano=k;vai()});$('#ag').onchange=vai;await vai()}
+function publicoCampanha(c){
+  const P=[...new Map(c.pedidos.filter(p=>p.site_id).map(p=>[p.site_id,p.site])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  $('#corpo').innerHTML=`<div class="barra"><select id="ps" aria-label="Portal"><option value="">Todos os portais da campanha</option>${P.map(([i,n])=>`<option value="${i}">${e(n)}</option>`).join('')}</select></div><div id="pub"></div>`;
+  const vai=()=>publico('#pub',{campanha:c.id,site:$('#ps').value}).catch(x=>msg(x.message,1));$('#ps').onchange=vai;vai()}
+
+// ---------- telas ----------
+async function campanhas(){
+  const l=await api('campanhas'),anos=[...new Set(l.map(c=>c.competencia.slice(0,4)))].filter(Boolean).sort().reverse();
+  if(!l.length){tela.innerHTML='<h1>Campanhas</h1><div class="quadro vazio">Nada importado ainda. Arraste para cá os PDFs das agências ou o relatório XLSX do Ad Manager.</div>';return}
+  tela.innerHTML=`<h1>Campanhas</h1><p class="sub">Abra uma campanha para ver o desempenho de cada portal. Para importar, arraste PDFs das agências ou o relatório XLSX do Ad Manager para esta janela.</p>
+  <div class="barra">${campoBusca('f','Buscar campanha ou agência')}<select id="s" aria-label="Ano" style="margin-left:auto"><option value="">Todos os anos</option>${anos.map(a=>`<option>${a}</option>`).join('')}</select></div><div id="t"></div>`;
+  const pinta=()=>{const L=l.filter(c=>c.competencia.startsWith($('#s').value)),max=Math.max(...L.map(c=>c.impressoes||0));
+    L.forEach(c=>{c.imp=c.impressoes||0;c.cli=c.cliques||0});
+    tabela('#t',[
+      {r:'Campanha',v:c=>c.titulo,f:c=>`<b><a href="#campanha/${c.id}">${e(c.titulo)}</a></b><br><small>${agencias(c.agencias)}</small>${c.alertas?`<span class="av">${c.alertas} para conferir</span>`:''}`},
+      {r:'Período',v:c=>c.inicio||'',f:c=>`${dt(c.inicio)}<br>${dt(c.fim)}`},
+      {r:'Portais',n:1,v:c=>c.portais,f:c=>num(c.portais)},
+      {r:'Impressões',n:1,v:c=>c.impressoes,f:c=>c.pedidos?med(num(c.imp),c.imp,max):'–'},
+      {r:'Cliques',n:1,v:c=>c.cliques,f:c=>num(c.cliques)},
+      {r:'CTR',n:1,v:ctrOrdem,f:c=>pct(ctr(c))},
+      {r:'PIs',n:1,v:c=>c.pis,f:c=>c.pis||'–'},
+      {r:'Negociado',n:1,v:c=>c.total,f:c=>rs(c.total)},
+      {r:'Etapas concluídas',n:1,v:c=>c.pis?ETAPAS.reduce((s,x)=>s+c[x[0]],0)/c.pis:null,f:c=>c.pis?`<span title="${ETAPAS.map(x=>`${x[1]}: ${c[x[0]]}/${c.pis}`).join('\n')}">${ETAPAS.reduce((s,x)=>s+c[x[0]],0)}/${c.pis*5}</span>`:'–'}
+    ],L,{ordem:1,busca:'#f',textoBusca:c=>c.titulo+' '+c.agencias})};
+  $('#s').onchange=pinta;pinta()}
+
+// Soma o valor de cada PI uma vez só, mesmo com vários pedidos; pedido sem PI em PDF usa o valor digitado.
+function valores(P,docs=[]){
+  const D=new Map([...docs,...P.map(p=>p.doc).filter(Boolean)].map(d=>[d.id,d])),m=P.filter(p=>!p.doc&&(!docs.length)),soma=(k,j)=>{const v=[...[...D.values()].map(d=>d[k]),...m.map(p=>p[j])].filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+  return {total:soma('total','valor'),liquido:soma('liquido','liquido'),docs:[...D.values()]}}
+const cpm=(v,i)=>v!=null&&i?rs(v/i*1000):'–', cpc=(v,c)=>v!=null&&c?rs(v/c):'–';
+function portaisDa(c){
+  const m=new Map(),pega=(k,nome,id)=>m.get(k)||m.set(k,{k:String(k),id,nome,link:'',imp:0,cli:0,P:[],I:[],fmt:new Set}).get(k);
+  c.pedidos.forEach(p=>{const o=pega(p.site_id||'p'+p.id,p.site||'Sem portal identificado',p.site_id);o.link=o.link||p.link;o.imp+=p.impressoes;o.cli+=p.cliques;o.P.push(p);p.formatos.forEach(f=>o.fmt.add(f))});
+  c.pis.forEach(p=>{const o=pega(p.site_id,p.site,p.site_id);o.link=o.link||p.dominio;o.I.push(p);p.formatos.forEach(f=>o.fmt.add(f.t))});
+  const L=[...m.values()].sort((a,b)=>b.imp-a.imp||a.nome.localeCompare(b.nome));
+  L.forEach(o=>{Object.assign(o,valores(o.P,o.I));o.lugar=L.filter(x=>x.imp>o.imp).length+1});
+  return L}
+const mediana=v=>{v=[...v].sort((a,b)=>a-b);const h=v.length>>1;return !v.length?0:v.length%2?v[h]:(v[h-1]+v[h])/2};
+
+// ---------- relatório para impressão ----------
+const fatos=l=>`<dl class="fatos">${l.filter(x=>x&&x[1]&&x[1]!='–').map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const unicos=l=>[...new Set(l.filter(Boolean))];
+function publicoFolha(r,total){
+  const D=r.dims;if(!Object.keys(D).length)return '';
+  const vazio=(n,d)=>e(n)||semNome[d]||'Não identificado',cx=(t,d,n,f=x=>vazio(x,d))=>D[d]?`<section><h2>${t}</h2>${barras(D[d].linhas.slice(0,n).map(x=>[x[0],x[1]]),D[d].total,f)}</section>`:'';
+  const so={};D.sistema?.linhas.forEach(([n,s])=>{const f=n.replace(/[\s\d._]+$/,'')||n;so[f]=(so[f]||0)+s});
+  return `<div class="pares">${cx('Dispositivo','dispositivo',4)}${D.dia?`<section><h2>Dia da semana</h2>${barras(DIAS.map(d=>[d,D.dia.linhas.find(x=>x[0]==d)?.[1]||0]),D.dia.total)}</section>`:''}${cx('Principais cidades','cidade',7)}${cx('Navegador','navegador',6)}${cx('Tamanho do banner exibido','tamanho',6,n=>/^\d+x\d+$/.test(n)?tam(n):vazio(n))}${D.sistema?`<section><h2>Sistema operacional</h2>${barras(Object.entries(so).sort((a,b)=>b[1]-a[1]).slice(0,4),D.sistema.total,n=>vazio(n,'sistema'))}</section>`:''}</div>`}
+const cabecalho=(c,quem)=>`<header><div><p>Relatório de desempenho publicitário</p><h1>${e(c.titulo)}</h1></div><p>${quem?`<b style="color:var(--tinta);font-size:15px">${e(quem)}</b><br>`:''}Emitido em ${new Date().toLocaleDateString('pt-BR')}</p></header>`;
+function rodape(r,imp){
+  const P=r&&Object.values(r.periodos),som=r&&Math.max(0,...Object.values(r.dims).map(d=>d.total));
+  return `<footer><p>Fonte: ${imp?'Google Ad Manager, total de impressões e cliques de cada pedido':'Pedido de Inserção. Sem dados de entrega no Google Ad Manager para esta seleção'}. CTR é cliques divididos por impressões. CPM e CPC usam o valor negociado.</p>${som&&Math.abs(som-imp)>imp*.01?`<p>Dispositivo, cidade e demais recortes somam ${num(som)} impressões, exibidas de ${dt(P.map(x=>x[0]).sort()[0])} a ${dt(P.map(x=>x[1]).sort().at(-1))}.</p>`:''}</footer>`}
+const datas=o=>{const D=[...o.P,...o.I],i=D.map(p=>p.inicio).filter(Boolean).sort()[0],f=D.map(p=>p.fim).filter(Boolean).sort().at(-1);return i?`${dt(i)} a ${f?dt(f):'sem término'}`:''};
+function folhaPortal(c,o,L,r){
+  const T=L.reduce((s,x)=>s+x.imp,0),C=L.reduce((s,x)=>s+x.cli,0),md=mediana(L.filter(x=>x.P.length).map(x=>x.imp)),G=o.P.length>0,n=L.filter(x=>x.P.length).length;
+  return `<article class="folha">${cabecalho(c,o.nome)}${fatos([
+    ['Pedido de Inserção',e(unicos([...o.docs.map(d=>d.numero),...o.P.filter(p=>!p.doc).map(p=>p.pi)]).join(', '))||'não informado'],['Anunciante',e(unicos(o.P.map(p=>p.anunciante)).join(', '))],['Agência',e(unicos([...o.P.map(p=>p.agencia),...(G?[]:o.I.map(p=>p.agencia))]).join(', '))],
+    ['Portal',e(o.nome)],['Endereço',e(o.link)],['CNPJ',unicos(o.docs.map(d=>d.cnpj)).map(cnpj).join(', ')||(c.cnpjs[o.id]&&cnpj(c.cnpjs[o.id]))],['Razão social',e(unicos(o.docs.map(d=>d.razao)).join(', '))],
+    ['Período',datas(o)],['Formatos contratados',e([...o.fmt].join(', '))],['Situação',e(unicos(o.P.map(p=>p.status)).join(', '))],['Pedido no Ad Manager',o.P.map(p=>p.id).join(', ')]])}
+  ${numeros([[rs(o.total)=='–'?'não informado':rs(o.total),'valor negociado'],o.liquido!=null&&[rs(o.liquido),'líquido do portal'],o.total!=null&&o.liquido!=null&&[rs(o.total-o.liquido),'comissão da agência'],G&&o.total!=null&&[cpm(o.total,o.imp),'CPM'],G&&o.total!=null&&[cpc(o.total,o.cli),'CPC']])}
+  ${G?numeros([[num(o.imp),'impressões'],[num(o.cli),'cliques'],[pct(ctr(o)),'CTR',`campanha: ${pct(T?C/T:null)}`],[`${o.lugar}º de ${n}`,'posição em impressões'],[pct(T?o.imp/T:null,1),'das impressões da campanha'],[num(md),'mediana dos portais']]):'<p>Sem dados de entrega no Ad Manager para este portal.</p>'}
+  ${G?publicoFolha(r,o.imp):''}${rodape(G&&r,o.imp)}</article>`}
+function folhaResumo(c,L,r){
+  const T=L.reduce((s,x)=>s+x.imp,0),C=L.reduce((s,x)=>s+x.cli,0),V=L.filter(x=>x.total!=null),docs=valores(c.pedidos.filter(p=>p.doc),c.pis).docs,temPI=new Set(docs.map(d=>d.id)),man=c.pedidos.filter(p=>!p.doc&&!L.find(o=>o.P.includes(p)).I.length),sm=(k,j)=>{const v=[...docs.map(d=>d[k]),...man.map(p=>p[j])].filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null},tot=sm('total','valor'),liq=sm('liquido','liquido'),G=c.pedidos.length>0,vi=V.reduce((s,x)=>s+x.imp,0),vc=V.reduce((s,x)=>s+x.cli,0),parc=V.length&&V.length<L.length?`em ${V.length} de ${L.length} portais`:'';
+  const tudo={P:c.pedidos,I:c.pis},pis=unicos([...docs.map(d=>d.numero),...c.pedidos.filter(p=>!p.doc).map(p=>p.pi)]);
+  return `<article class="folha">${cabecalho(c)}${fatos([['Anunciante',e(unicos(c.pedidos.map(p=>p.anunciante)).join(', '))],['Agência',e(unicos([...c.pedidos.map(p=>p.agencia),...(G?[]:c.pis.map(p=>p.agencia))]).join(', '))],['Período',datas(tudo)],['Portais',num(L.length)],['Pedidos de Inserção',num(pis.length)],['Formatos',num(new Set(L.flatMap(o=>[...o.fmt])).size)+' tamanhos']])}
+  ${numeros([[tot==null?'não informado':rs(tot),'valor negociado',parc],liq!=null&&[rs(liq),'líquido dos portais'],G&&tot!=null&&vi&&[cpm(tot,vi),'CPM',parc],G&&tot!=null&&vc&&[cpc(tot,vc),'CPC',parc]])}
+  ${G?numeros([[num(T),'impressões'],[num(C),'cliques'],[pct(T?C/T:null),'CTR'],[num(mediana(L.filter(x=>x.P.length).map(x=>x.imp))),'mediana por portal']]):''}${G?publicoFolha(r,T):''}
+  <h2>Portais da campanha</h2><table><thead><tr><th></th><th>Portal</th><th>PI</th><th class="n">Impressões</th><th class="n">Part.</th><th class="n">Cliques</th><th class="n">CTR</th><th class="n">Valor</th><th class="n">CPM</th></tr></thead><tbody>${L.map((o,i)=>`<tr><td class="n">${G?o.lugar:i+1}</td><td>${e(o.nome)}</td><td>${e(unicos([...o.docs.map(d=>d.numero),...o.P.filter(p=>!p.doc).map(p=>p.pi)]).join(', '))||'–'}</td><td class="n">${o.P.length?num(o.imp):'–'}</td><td class="n">${o.P.length?pct(T?o.imp/T:null,1):'–'}</td><td class="n">${o.P.length?num(o.cli):'–'}</td><td class="n">${pct(ctr(o))}</td><td class="n">${rs(o.total)}</td><td class="n">${cpm(o.total,o.imp)}</td></tr>`).join('')}</tbody></table>${rodape(G&&r,T)}</article>`}
+async function relatorio(chave){
+  const [cid,qual='']=(chave||'').split('-'),c=await api('campanha/'+cid),L=portaisDa(c),um=L.find(o=>o.k==qual),minha=vez;
+  if(qual&&qual!='todos'&&!um)throw Error('Portal não encontrado nesta campanha');
+  const falta=(um?[um]:L).filter(o=>o.total==null).length;
+  tela.innerHTML=`<div class="nao"><a class="lk volta" href="#campanha/${cid}">Voltar para a campanha</a><div class="barra"><select id="q" aria-label="O que imprimir" style="max-width:420px"><option value="">Resumo da campanha</option><option value="todos">Resumo e uma página por portal (${L.length})</option><optgroup label="Um portal">${[...L].sort((a,b)=>a.nome.localeCompare(b.nome)).map(o=>`<option value="${o.k}">${e(o.nome)}</option>`).join('')}</optgroup></select><button class="principal" id="imp" disabled>Montando…</button><span class="sub" style="margin:0">Para PDF, escolha "Salvar como PDF" na impressão.</span></div>
+  ${falta?`<p class="aviso">${um?'Este portal está':falta+' de '+L.length+' portais estão'} sem valor. Importe a PI em PDF ou digite o valor em "Ver pedido", na campanha.</p>`:''}</div><div id="fl"></div>`;
+  $('#q').value=qual;$('#q').onchange=ev=>location.hash=`relatorio/${cid}${ev.target.value?'-'+ev.target.value:''}`;
+  const pub=f=>api('publico?'+new URLSearchParams({campanha:cid,...f})),sem={dims:{},periodos:{}},H=[];
+  if(!um)H.push(folhaResumo(c,L,c.pedidos.length?await pub({}):sem));
+  const alvo=um?[um]:qual=='todos'?L:[];
+  for(let i=0;i<alvo.length;i+=4){
+    if(minha!=vez)return;
+    $('#imp').textContent=`Montando ${i} de ${alvo.length}…`;
+    H.push(...await Promise.all(alvo.slice(i,i+4).map(async o=>folhaPortal(c,o,L,o.id&&o.P.length?await pub({site:o.id}):sem))))}
+  if(minha!=vez)return;
+  $('#fl').innerHTML=H.join('');
+  document.title=`Relatório - ${c.titulo}${um?' - '+um.nome:''}`.replace(/[\\/:*?"<>|]+/g,' ');
+  const b=$('#imp');b.disabled=false;b.textContent='Imprimir ou salvar em PDF';b.onclick=()=>print()}
+
+function desempenho(alvo,c){
+  const G=c.pedidos,vl=new Map(portaisDa(c).map(o=>[o.k,o]));
+  const m=new Map();
+  G.forEach(p=>{const k=p.site_id||'p'+p.id,o=m.get(k)||m.set(k,{id:p.site_id,nome:p.site||'Sem portal identificado',link:p.link,imp:0,cli:0,P:[],fmt:new Set}).get(k);o.imp+=p.impressoes;o.cli+=p.cliques;o.P.push(p);p.formatos.forEach(f=>o.fmt.add(f))});
+  const L=[...m.values()],tot=L.reduce((s,o)=>s+o.imp,0),cli=L.reduce((s,o)=>s+o.cli,0),v=L.map(o=>o.imp).sort((a,b)=>a-b),md=mediana(v),max=v.at(-1),tres=v.slice(-3).reduce((s,x)=>s+x,0),baixa=v.filter(x=>x<BAIXA).length;
+  $(alvo).innerHTML=numeros([[num(L.length),'portais'],[num(tot),'impressões'],[num(cli),'cliques'],[pct(tot?cli/tot:null),'CTR'],[num(md),'impressões na mediana','metade dos portais ficou abaixo'],L.length>3&&tot&&[pct(tres/tot,0),'nos 3 maiores portais'],[num(baixa),`portais com menos de ${BAIXA} impressões`]])
+  +`<div class="topo"><h2>Ranking de portais</h2>${campoBusca('fp','Buscar portal ou PI')}</div><div id="tp"></div><p class="sub" style="margin-top:8px">Clique no título de uma coluna para ordenar. Em CTR, portais com menos de ${num(MIN_CTR)} impressões vão para o fim.</p>`;
+  tabela('#tp',[
+    {r:'Portal',v:o=>o.nome,f:o=>`<b>${o.id?`<a href="#site/${o.id}">${e(o.nome)}</a>`:e(o.nome)}</b><br>${o.link?`<small><a href="https://${e(o.link)}" target="_blank" rel="noopener">${e(o.link)}</a></small> `:''}<button class="ab" data-ab>${o.P.length>1?'Ver '+o.P.length+' pedidos':'Ver pedido'}${o.P.some(p=>p.alertas.length)?', com aviso':''}</button> <small><a href="#relatorio/${c.id}-${o.id||'p'+o.P[0].id}">Relatório</a></small>${o.imp<BAIXA?'<span class="av">Entrega muito baixa</span>':''}`},
+    {r:'Impressões',n:1,v:o=>o.imp,f:o=>med(num(o.imp),o.imp,max)},
+    {r:'Participação',n:1,v:o=>o.imp,f:o=>pct(tot?o.imp/tot:null,1)},
+    {r:'Em relação à mediana',n:1,v:o=>o.imp,f:o=>md?(o.imp/md).toLocaleString('pt-BR',{maximumFractionDigits:1})+'×':'–'},
+    {r:'Cliques',n:1,v:o=>o.cli,f:o=>num(o.cli)},
+    {r:'CTR',n:1,v:ctrOrdem,f:o=>pct(ctr(o))},
+    {r:'PI',f:o=>o.P.map(p=>e(p.pi)||'–').join('<br>')},
+    {r:'Valor',n:1,v:o=>valores(o.P,vl.get(o.id?String(o.id):'p'+o.P[0].id).I).total,f:o=>`<span data-t="${o.P[0].id}">${rs(valores(o.P,vl.get(o.id?String(o.id):'p'+o.P[0].id).I).total)}</span>`},
+    {r:'Tamanhos',f:o=>[...o.fmt].map(t=>tam(t)).join('')}
+  ],L,{ordem:1,pos:true,busca:'#fp',textoBusca:o=>[o.nome,o.link,...o.P.map(p=>p.pi+' '+p.nome)].join(' '),
+    detalhe:o=>`<table><thead><tr><th>Pedido no Ad Manager</th><th>Agência</th><th>Período</th><th>Status</th><th class="n">Impressões</th><th class="n">Cliques</th><th class="n">Valor negociado</th><th class="n">Líquido do portal</th></tr></thead><tbody>${o.P.map(p=>`<tr><td>${linkGam(p)}${p.alertas.map(a=>`<span class="av">${e(a)}</span>`).join('')}</td><td>${e(p.agencia)}</td><td>${dt(p.inicio)} a ${dt(p.fim)}</td><td>${e(p.status)}</td><td class="n">${num(p.impressoes)}</td><td class="n">${num(p.cliques)}</td>${p.doc?`<td class="n">${rs(p.doc.total)}<br><small>${pdf(p.doc)}</small></td><td class="n">${rs(p.doc.liquido)}</td>`:['valor','liquido'].map(k=>`<td class="n"><input class="vl" inputmode="decimal" placeholder="0,00" data-v="${p.id}" data-c="${k}" value="${reais(p[k])}" aria-label="${k=='valor'?'Valor negociado':'Líquido do portal'}, pedido ${p.id}"></td>`).join('')}</tr>`).join('')}</tbody></table>`});
+  $('#tp').onchange=async ev=>{const i=ev.target,p=G.find(p=>p.id==i.dataset.v);if(!p)return;
+    try{Object.assign(p,await api('pedido/'+p.id,{[i.dataset.c]:i.value}));i.value=reais(p[i.dataset.c]);const o=L.find(o=>o.P.includes(p)),t=$(`[data-t="${o.P[0].id}"]`);if(t)t.textContent=rs(valores(o.P,vl.get(o.id?String(o.id):'p'+p.id).I).total);msg('Valor salvo.')}
+    catch(x){i.value=reais(p[i.dataset.c]);msg(x.message,1)}}}
+
+async function campanha(id){
+  const c=await api('campanha/'+id), P=c.pis, G=c.pedidos, D=[...P,...G], ini=D.map(p=>p.inicio).filter(Boolean).sort()[0], fim=D.map(p=>p.fim).filter(Boolean).sort().at(-1);
+  const ags=[...new Map(G.filter(p=>p.agencia).map(p=>[p.agencia_chave,`<a class="lk" href="#agencia/${p.agencia_chave}">${e(p.agencia)}</a>`])).values()];
+  const abas=[G.length&&['d','Desempenho por portal'],G.length&&['u','Público e entrega'],P.length&&['p','PIs e etapas'],P.length&&['b','Banners exigidos']].filter(Boolean);
+  tela.innerHTML=`<a class="lk volta" href="#campanhas">Todas as campanhas</a><h1>${e(c.titulo)}</h1><p class="sub">${dt(ini)} a ${dt(fim)}, ${ags.join(', ')||e([...new Set(P.map(p=>p.agencia))].join(', '))||'sem agência informada'}</p>
+  <div class="barra">${abas.length>1?opcoes('abas',abas,abas[0][0],'Seção'):''}<a class="botao principal" style="margin-left:auto" href="#relatorio/${id}">Imprimir relatório</a></div><div id="corpo"></div>`;
+  const abre=a=>a=='d'?desempenho('#corpo',c):a=='u'?publicoCampanha(c):a=='p'?pisEtapas(c):banners(P);
+  if(abas.length>1)aoEscolher('abas',abre);
+  abre(abas[0][0])}
+
+function banners(P){
+  const porTam={};P.forEach(p=>p.formatos.forEach(f=>(porTam[f.t]??=[]).push(p.site)));
+  $('#corpo').innerHTML='<div id="tb"></div>';
+  tabela('#tb',[{r:'Tamanho',v:x=>x[0],f:x=>tam(x[0])},{r:'Portais',n:1,v:x=>x[1].length,f:x=>x[1].length},{r:'Quais',f:x=>`<small>${e(x[1].join(', '))}</small>`}],Object.entries(porTam),{ordem:1})}
+
+function pisEtapas(c){
+  const P=c.pis,soma=k=>P.reduce((s,p)=>s+(p[k]||0),0);
+  $('#corpo').innerHTML=numeros([[P.length,'PIs'],[rs(soma('total')),'negociado'],[rs(soma('liquido')),'líquido dos portais'],[P.filter(p=>p.site_novo).length,'portais novos no histórico']])+`<div style="height:18px"></div>
+  ${c.faltam.length?`<p class="aviso">Número ausente na sequência da agência: ${c.faltam.join(', ')}. Pode ser PI cancelada, de outro cliente ou não enviada.</p>`:''}
+  <div class="barra"><input type="search" id="f" placeholder="Buscar portal, PI ou tamanho" aria-label="Buscar"><select id="s" aria-label="Filtrar"><option value="">Todas</option><option value="novo">Portal ou tamanho novo</option>${ETAPAS.map(x=>`<option value="${x[0]}">Falta: ${x[1]}</option>`).join('')}</select><span id="ct" class="sub" style="margin:0"></span><a class="botao" style="margin-left:auto" href="/api/planilha/${c.id}">Baixar planilha de veiculação</a></div>
+  <div class="quadro rolagem"><table><thead><tr><th>PI</th><th>Portal</th><th>Tamanhos</th><th class="n">Líquido</th>${ETAPAS.map(x=>`<th class="c">${x[1]}</th>`).join('')}</tr></thead><tbody id="l"></tbody></table></div>
+  <p class="sub" style="margin-top:8px">Verde: primeira vez do portal ou do tamanho no histórico importado. Confira no GAM se já existe bloco.</p>`;
+  const pinta=()=>{const q=plano($('#f').value),s=$('#s').value;
+    const v=P.filter(p=>plano([p.site,p.veiculo,p.numero,p.dominio,...p.formatos.map(f=>f.t)].join(' ')).includes(q)&&(!s||(s=='novo'?p.site_novo||p.formatos.some(f=>f.novo):!p[s])));
+    $('#ct').textContent=`${v.length} de ${P.length}`;
+    $('#l').innerHTML=v.map(p=>`<tr><td>${pdf(p)}</td><td><b><a href="#site/${p.site_id}">${e(p.site)}</a></b> ${p.site_novo?'<span class="novo-s">novo</span>':''}<br><small>${cnpj(p.cnpj)} <a href="#relatorio/${c.id}-${p.site_id}">Relatório</a></small>${alertas(p)}</td><td>${tams(p.formatos)}</td><td class="n">${rs(p.liquido)}</td>${ETAPAS.map(x=>`<td class="c"><input type="checkbox" data-pi="${p.id}" data-c="${x[0]}" ${p[x[0]]?'checked':''} aria-label="${x[1]}: ${e(p.site)}"></td>`).join('')}</tr>`).join('')||`<tr><td colspan="9" class="vazio">Nada com esse filtro.</td></tr>`};
+  $('#f').oninput=$('#s').onchange=pinta;
+  $('#l').onchange=async ev=>{const i=ev.target,p=P.find(p=>p.id==i.dataset.pi);try{await api('pi/'+p.id,{[i.dataset.c]:i.checked});p[i.dataset.c]=+i.checked}catch(x){i.checked=!i.checked;msg(x.message,1)}};
+  pinta()}
+
+async function agenciasTela(){
+  const d=await painel();
+  d.anos=d.anos.filter(a=>d.pedidos.some(p=>p.ag&&p.inicio?.startsWith(a)));if(!d.anos.includes(ano))ano='';
+  tela.innerHTML=`<h1>Agências</h1><p class="sub">Ranking pelos pedidos do Ad Manager. Impressões e cliques são o total de cada pedido, contado no ano em que ele começou.</p>
+  <div class="barra">${seletorAno(d)}<span style="flex:1"></span>${opcoes('met',METRICAS,metrica,'Classificar por')}</div><div id="tot"></div><div class="topo"><h2 id="tit"></h2></div><div id="t"></div><p class="sub" id="nota" style="margin-top:8px"></p>`;
+  let T;
+  const pinta=()=>{
+    const V=noAno(d.pedidos),A=agrupa(V,'ag'),B=V.filter(p=>p.ag),sem=V.length-B.length,imp=A.reduce((s,a)=>s+a.imp,0),cli=A.reduce((s,a)=>s+a.cli,0),i=METRICAS.findIndex(x=>x[0]==metrica),max=f=>Math.max(...A.map(f),0);
+    const meses=porMes(B).map(m=>m.mes);A.forEach(a=>{const m=Object.fromEntries(porMes(a.linhas).map(x=>[x.mes,x.imp]));a.mini=meses.map(x=>m[x]||0)});
+    $('#tot').innerHTML=numeros([[A.length,'agências'],[num(new Set(B.map(p=>p.camp)).size),'campanhas'],[num(new Set(B.map(p=>p.site).filter(Boolean)).size),'portais'],[num(B.length),'pedidos'],[num(imp),'impressões'],[pct(imp?cli/imp:null),'CTR']]);
+    $('#tit').textContent='Ranking por '+(metrica=='ctr'?'CTR':METRICAS[i][1].toLowerCase());
+    const col=(k,f)=>({r:METRICAS[k][1],n:1,v:METRICAS[k][2],f:a=>k==i?med(f(a),Math.max(0,METRICAS[k][2](a)),max(METRICAS[k][2])):f(a)});
+    T=tabela('#t',[{r:'Agência',v:a=>d.agencias[a.k],f:a=>`<b><a href="#agencia/${a.k}">${e(d.agencias[a.k])}</a></b><br><small>última campanha em ${nomeMes(a.inicio)}</small>`},
+      col(0,a=>num(a.imp)),col(1,a=>num(a.cli)),col(2,a=>pct(ctr(a))),col(3,a=>num(a.camps.size)),col(4,a=>num(a.sites.size)),col(5,a=>num(a.ped)),
+      {r:'Média por pedido',n:1,v:a=>a.imp/a.ped,f:a=>num(a.imp/a.ped)},
+      {r:`Pedidos abaixo de ${BAIXA}`,n:1,v:a=>a.baixa/a.ped,f:a=>`${num(a.baixa)}<br><small>${pct(a.baixa/a.ped,1)}</small>`},
+      {r:'Impressões por mês',f:a=>`<span class="mini" aria-hidden="true">${a.mini.map(x=>`<i style="--h:${x/Math.max(...a.mini,1)}"></i>`).join('')}</span>`}
+    ],A,{ordem:i+1,pos:true,nome:a=>'ag-'+a.k});
+    $('#nota').textContent=`Abaixo de ${BAIXA}: pedidos com menos de ${BAIXA} impressões no total. O gráfico mensal usa a escala de cada agência.`+(sem?` ${sem} pedidos sem agência no Ad Manager ficaram fora.`:'')};
+  const anima=()=>document.startViewTransition?document.startViewTransition(pinta):pinta();
+  aoEscolher('ano',k=>{ano=k;anima()});aoEscolher('met',k=>{metrica=k;anima()});pinta()}
+
+async function agencia(chave){
+  const d=await painel(),nome=d.agencias[chave];
+  if(!chave||!nome)throw Error('Agência não encontrada');
+  let k='imp';
+  tela.innerHTML=`<a class="lk volta" href="#agencias">Todas as agências</a><h1>${e(nome)}</h1><div class="barra" style="margin-top:14px">${seletorAno(d)}</div><div id="a"></div>`;
+  const pinta=()=>{
+    const V=noAno(d.pedidos),A=agrupa(V,'ag'),a=A.find(x=>x.k==chave),I=noAno(d.pis).filter(p=>p.ag==chave);
+    const pi=I.length?[[num(I.length),'PIs em PDF'],[rs(I.reduce((s,p)=>s+(p.total||0),0)),'negociado nas PIs']]:[];
+    if(!a){$('#a').innerHTML=pi.length?numeros(pi)+'<p class="sub" style="margin-top:14px">Sem pedidos do Ad Manager neste período; só PIs em PDF.</p>':'<div class="quadro vazio">Nada desta agência neste ano.</div>';return}
+    const lugar=f=>`${A.filter(x=>f(x)>f(a)).length+1}ª de ${A.length} agências`;
+    const S=agrupa(a.linhas,'site'),C=agrupa(a.linhas,'camp'),M=porMes(a.linhas),fm={};
+    a.linhas.forEach(p=>p.fmt.forEach(f=>fm[f]=(fm[f]||0)+1));const F=Object.entries(fm).sort((x,y)=>y[1]-x[1]).slice(0,12);
+    $('#a').innerHTML=numeros([[num(a.imp),'impressões',lugar(o=>o.imp)],[num(a.cli),'cliques',lugar(o=>o.cli)],[pct(ctr(a)),'CTR',a.imp>=MIN_CTR?lugar(ctrOrdem):''],[num(a.camps.size),'campanhas',lugar(o=>o.camps.size)],[num(a.sites.size),'portais',lugar(o=>o.sites.size)],[num(a.ped),'pedidos',lugar(o=>o.ped)],...pi])
+    +`<div class="topo"><h2>Evolução por mês de início</h2>${opcoes('gm',[['imp','Impressões'],['cli','Cliques'],['ped','Pedidos']],k,'Métrica do gráfico')}</div><div id="g"></div>
+    <div class="dois"><section><div class="topo"><h2>Ranking de portais</h2>${campoBusca('fs','Buscar portal')}</div><div id="ts"></div></section>
+    <section><div class="topo"><h2>Ranking de campanhas</h2>${campoBusca('fc','Buscar campanha')}</div><div id="tc"></div></section></div>
+    <div class="topo"><h2>Tamanhos mais pedidos</h2></div><div id="tf"></div><div class="topo"><h2>Público da agência</h2></div><div id="pub"></div>`;
+    publico('#pub',{agencia:chave,ano}).catch(x=>msg(x.message,1));
+    const g=()=>$('#g').innerHTML=grafico(M,k,'os meses');aoEscolher('gm',x=>{k=x;g()});g();
+    const ms=Math.max(...S.map(o=>o.imp),0),mc=Math.max(...C.map(o=>o.imp)),mf=F[0]?.[1];
+    const comuns=m=>[{r:'Impressões',n:1,v:o=>o.imp,f:o=>med(num(o.imp),o.imp,m)},{r:'Cliques',n:1,v:o=>o.cli,f:o=>num(o.cli)},{r:'CTR',n:1,v:ctrOrdem,f:o=>pct(ctr(o))}];
+    tabela('#ts',[{r:'Portal',v:o=>d.sites[o.k],f:o=>`<b><a href="#site/${o.k}">${e(d.sites[o.k])}</a></b>`},...comuns(ms),{r:'Campanhas',n:1,v:o=>o.camps.size,f:o=>o.camps.size}],S,{ordem:1,pos:true,busca:'#fs',textoBusca:o=>d.sites[o.k]});
+    tabela('#tc',[{r:'Campanha',v:o=>d.campanhas[o.k],f:o=>`<b><a href="#campanha/${o.k}">${e(d.campanhas[o.k])}</a></b><br><small>${nomeMes(o.inicio)}</small>`},...comuns(mc),{r:'Portais',n:1,v:o=>o.sites.size,f:o=>o.sites.size}],C,{ordem:1,pos:true,busca:'#fc',textoBusca:o=>d.campanhas[o.k]});
+    tabela('#tf',[{r:'Tamanho',v:x=>x[0],f:x=>tam(x[0])},{r:'Pedidos',n:1,v:x=>x[1],f:x=>med(num(x[1]),x[1],mf)},{r:'Presente em',n:1,v:x=>x[1],f:x=>pct(x[1]/a.ped,0)+' dos pedidos'}],F,{ordem:1})};
+  aoEscolher('ano',x=>{ano=x;pinta()});pinta()}
+
+async function sites(){
+  const S=await api('sites'),max=Math.max(...S.map(s=>s.impressoes||0));
+  tela.innerHTML=`<h1>Portais</h1><p class="sub">Cadastro montado a partir das PIs e dos pedidos do Ad Manager. Abra um portal para ver o desempenho e completar domínio e contato.</p>
+  <div class="barra">${campoBusca('f','Buscar nome, domínio ou CNPJ')}</div><div id="t"></div>`;
+  tabela('#t',[
+    {r:'Portal',v:s=>s.nome,f:s=>`<b><a href="#site/${s.id}">${e(s.nome)}</a></b><br><small>${e(s.dominio)||'sem domínio'}</small>`},
+    {r:'Impressões',n:1,v:s=>s.impressoes,f:s=>s.impressoes==null?'–':med(num(s.impressoes),s.impressoes,max)},
+    {r:'Campanhas',n:1,v:s=>s.campanhas,f:s=>s.campanhas},
+    {r:'Última campanha',v:s=>s.ultima||'',f:s=>dt(s.ultima)},
+    {r:'Líquido nas PIs',n:1,v:s=>s.liquido,f:s=>rs(s.liquido)},
+    {r:'CNPJ e contato',f:s=>`${(s.cnpjs||'').split(',').map(cnpj).join('<br>')}<br><small>${e([s.email,s.fone].filter(Boolean).join(', '))}</small>`},
+    {r:'Tamanhos já usados',f:s=>(s.tamanhos||'').split(',').filter(Boolean).map(t=>tam(t)).join('')}
+  ],S,{ordem:1,busca:'#f',textoBusca:s=>[s.nome,s.dominio,s.cnpjs,...(s.cnpjs||'').split(',').map(cnpj)].join(' ')})}
+
+async function site(id){
+  const [s,d]=await Promise.all([api('site/'+id),painel()]),campos=[['nome','Nome'],['dominio','Domínio'],['email','E-mail'],['fone','Telefone / WhatsApp'],['obs','Observação']];
+  const meus=d.pedidos.filter(p=>p.site==id),C=agrupa(meus,'camp'),imp=meus.reduce((t,p)=>t+p.imp,0),cli=meus.reduce((t,p)=>t+p.cli,0),max=Math.max(...C.map(o=>o.imp),0);
+  C.forEach(o=>{const T=agrupa(d.pedidos.filter(p=>p.camp==o.k),'site');o.de=T.length;o.lugar=T.filter(x=>x.imp>o.imp).length+1;o.P=s.pedidos.filter(p=>p.campanha_id==o.k)});
+  tela.innerHTML=`<a class="lk volta" href="#sites">Todos os portais</a><h1>${e(s.nome)}</h1><p class="sub">${s.dominio?`<a class="lk" href="https://${e(s.dominio)}" target="_blank" rel="noopener">${e(s.dominio)}</a>. `:''}Aparece como ${s.apelidos.map(a=>e(a.nome)+(a.cnpj?` (${cnpj(a.cnpj)})`:'')).join('; ')}</p>
+  ${meus.length?numeros([[num(imp),'impressões'],[num(cli),'cliques'],[pct(imp?cli/imp:null),'CTR'],[num(C.length),'campanhas no Ad Manager'],[num(C.filter(o=>o.lugar<=3).length),'vezes entre os 3 primeiros'],[num(meus.filter(p=>p.imp<BAIXA).length),`pedidos com menos de ${BAIXA} impressões`]])+`<div class="topo"><h2>Impressões por mês de início</h2></div>${grafico(porMes(meus),'imp','os meses')}
+  <div class="topo"><h2>Desempenho por campanha</h2>${campoBusca('fc','Buscar campanha ou PI')}</div><div id="tc"></div>`:''}
+  ${s.pis.length?`<div class="topo"><h2>PIs em PDF</h2></div><div class="quadro"><table><thead><tr><th>PI</th><th>Campanha</th><th>Período</th><th>Tamanhos</th><th class="n">Líquido</th></tr></thead><tbody>${s.pis.map(p=>`<tr><td>${pdf(p)}</td><td><a href="#campanha/${p.campanha_id}">${e(p.campanha)}</a>${alertas(p)}</td><td>${dt(p.inicio)} a ${dt(p.fim)}</td><td>${tams(p.formatos)}</td><td class="n">${rs(p.liquido)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${meus.length?'<div class="topo"><h2>Público do portal</h2></div><div id="pub"></div>':''}
+  <div class="topo"><h2>Cadastro</h2></div><form class="quadro form" id="fm">${campos.map(([k,r])=>`<label>${r}<input name="${k}" value="${e(s[k])}"></label>`).join('')}<div style="align-self:end"><button class="principal">Salvar</button></div></form>`;
+  if(meus.length)tabela('#tc',[
+    {r:'Campanha',v:o=>d.campanhas[o.k],f:o=>`<b><a href="#campanha/${o.k}">${e(d.campanhas[o.k])}</a></b><br><small>${e([...new Set(o.P.map(p=>p.agencia))].join(', '))} <a href="#relatorio/${o.k}-${id}">Relatório</a></small>${[...new Set(o.P.flatMap(p=>p.alertas))].map(a=>`<span class="av">${e(a)}</span>`).join('')}`},
+    {r:'Início',v:o=>o.inicio,f:o=>dt(o.inicio)},
+    {r:'Posição',n:1,v:o=>-o.lugar,f:o=>`${o.lugar}º de ${o.de}`},
+    {r:'Impressões',n:1,v:o=>o.imp,f:o=>med(num(o.imp),o.imp,max)},
+    {r:'Cliques',n:1,v:o=>o.cli,f:o=>num(o.cli)},{r:'CTR',n:1,v:ctrOrdem,f:o=>pct(ctr(o))},
+    {r:'PI',f:o=>o.P.map(p=>e(p.pi)||'–').join('<br>')},{r:'Pedido no GAM',f:o=>o.P.map(linkGam).join('<br>')}
+  ],C,{ordem:1,busca:'#fc',textoBusca:o=>d.campanhas[o.k]+' '+o.P.map(p=>p.pi+' '+p.agencia).join(' ')});
+  if(meus.length)publico('#pub',{site:id}).catch(x=>msg(x.message,1));
+  $('#fm').onsubmit=async ev=>{ev.preventDefault();try{await api('site/'+id,Object.fromEntries(new FormData(ev.target)));msg('Salvo.');abrir()}catch(x){msg(x.message,1)}}}
+
+async function conferir(){
+  const c=await api('conferir');
+  tela.innerHTML=`<h1>Conferir</h1><p class="sub">O que o leitor não resolve sozinho.</p>
+  <div class="topo"><h2>PIs com alerta (${c.pis.length})</h2></div>${c.pis.length?`<div class="quadro"><table><thead><tr><th>PI</th><th>Site e alerta</th><th>Corrigir</th><th></th></tr></thead><tbody>${c.pis.map(p=>`<tr><td>${pdf(p)}<br><small>${e(p.campanha)}</small></td><td>${e(p.site)}${alertas(p)}</td><td><form data-pi="${p.id}" class="barra" style="margin:0"><input name="formatos" aria-label="Tamanhos" size="26" placeholder="300x250, 728x90" value="${e(p.formatos.map(f=>f.t).join(', '))}"><input name="cnpj" aria-label="CNPJ" size="19" value="${e(p.cnpj)}"><input type="date" name="inicio" aria-label="Início" value="${e(p.inicio)}"><input type="date" name="fim" aria-label="Término" value="${e(p.fim)}"><button>Salvar</button></form></td><td><button data-ok="${p.id}">Está certo</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="quadro vazio">Nenhuma.</div>'}
+  ${c.paginas.length?`<div class="topo"><h2>Páginas não lidas (${c.paginas.length})</h2></div><div class="quadro"><table><tbody>${c.paginas.map(p=>`<tr><td><a href="/pdf/${p.arquivo_id}#page=${p.pagina}" target="_blank" rel="noopener">${e(p.arquivo)}, página ${p.pagina}</a></td><td>${e(p.motivo)}</td><td><button data-pend="${p.id}">Não é PI, ignorar</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="topo"><h2>É o mesmo portal? (${c.sugestoes.length})</h2></div>${c.sugestoes.length?`<div class="quadro"><table><thead><tr><th>Um</th><th>Outro</th><th>Motivo</th><th></th></tr></thead><tbody>${c.sugestoes.map((s,i)=>`<tr><td><a href="#site/${s.a}">${e(s.a_nome)}</a><br><small>${s.a_cnpj.map(cnpj).join(', ')}</small></td><td><a href="#site/${s.b}">${e(s.b_nome)}</a><br><small>${s.b_cnpj.map(cnpj).join(', ')}</small></td><td>${e(s.motivo)}</td><td><div class="barra" style="margin:0"><button data-j="${i}">Mesmo portal, juntar</button><button data-s="${i}">São diferentes</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="quadro vazio">Nenhuma dúvida.</div>'}`;
+  const faz=async(cam,corpo,t)=>{try{await api(cam,corpo);msg(t);abrir()}catch(x){msg(x.message,1)}};
+  tela.onclick=ev=>{const d=ev.target.dataset;
+    if(d.ok)faz('pi/'+d.ok,{conferida:true},'Marcada como conferida.');
+    else if(d.pend)faz('pendencia/'+d.pend,{},'Página ignorada.');
+    else if(d.j){const s=c.sugestoes[d.j];faz('juntar',{manter:s.b,remover:s.a},`Juntados em ${s.b_nome}.`)}
+    else if(d.s){const s=c.sugestoes[d.s];faz('separar',{a:s.a,b:s.b},'Mantidos separados.')}};
+  tela.onsubmit=ev=>{const id=ev.target.dataset.pi;if(!id)return;ev.preventDefault();
+    const p=c.pis.find(p=>p.id==id),n=Object.fromEntries(new FormData(ev.target)),a={formatos:p.formatos.map(f=>f.t).join(', '),cnpj:p.cnpj||'',inicio:p.inicio||'',fim:p.fim||''},m={};
+    for(const k in n)if(n[k]!==a[k])m[k]=n[k];
+    Object.keys(m).length?faz('pi/'+id,m,'Corrigida.'):msg('Nada mudou.')}}
+
+const ROTAS={campanhas,campanha,relatorio,agencias:agenciasTela,agencia,publico:publicoTela,sites,site,conferir};
+let vez=0;
+async function abrir(){
+  const [r,id]=(location.hash.slice(1)||'campanhas').split('/'),v=++vez;tela.onclick=tela.onsubmit=null;document.title='Controle de Campanhas';
+  document.querySelectorAll('nav a').forEach(a=>a.hash.slice(1)==({campanha:"campanhas",relatorio:"campanhas",agencia:"agencias",site:"sites"}[r]||r)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  try{await (ROTAS[r]||campanhas)(id);const c=await api('conferir');if(v==vez)$('#qtd').textContent=`(${c.pis.length+c.paginas.length+c.sugestoes.length})`}
+  catch(x){tela.innerHTML=`<div class="quadro vazio">${e(x.message)}</div>`}}
+async function importar(fs){
+  const saida=[];let erro=0;
+  for(const f of fs){msg(`Lendo ${f.name}…`);
+    try{const [r]=await api('importar',f,{'X-Nome':encodeURIComponent(f.name)});saida.push(`${r.arquivo}: `+(r.repetido?'já importado antes':`${r.novas} novas, ${r.alteradas} alteradas, ${r.iguais} iguais`+(r.nao_lidas?`, ${r.nao_lidas} páginas não lidas`:'')))}
+    catch(x){erro=1;saida.push(x.message)}}
+  await abrir();if(saida.length)msg(saida.join('\n'),erro)}
+$('#arq').onchange=ev=>{importar([...ev.target.files]);ev.target.value=''};
+$('#enviar').onkeydown=ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();$('#arq').click()}};
+addEventListener('dragover',ev=>{ev.preventDefault();document.body.classList.add('solta')});
+addEventListener('dragleave',ev=>{if(!ev.relatedTarget)document.body.classList.remove('solta')});
+addEventListener('drop',ev=>{ev.preventDefault();document.body.classList.remove('solta');importar([...ev.dataTransfer.files])});
+addEventListener('hashchange',()=>{scrollTo(0,0);abrir()});abrir();
+</script>
+</body></html>

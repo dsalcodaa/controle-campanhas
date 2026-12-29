@@ -1,0 +1,8 @@
+# CNPJ, contatos, valores e PIs: nunca enviar
+dados/
+ENTRADA/
+PROCESSADOS/
+*.db
+*.pdf
+*.xlsx
+__pycache__/
