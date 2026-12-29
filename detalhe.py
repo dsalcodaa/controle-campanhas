@@ -94,7 +94,8 @@ def publico(principal, campanha=None, site=None, agencia=None, ano=None, cidades
     with abrir() as con:
         con.execute('CREATE TEMP TABLE escolhido(pedido_id INTEGER PRIMARY KEY)')
         con.executemany('INSERT INTO escolhido VALUES(?)', [(i,) for i in ids])
-        somas = con.execute('SELECT v.dim, v.nome, v.pais, t.s FROM (SELECT valor_id, SUM(imp) s FROM escolhido JOIN detalhe USING(pedido_id) '
+        # CROSS JOIN obriga a partir dos pedidos escolhidos; sem isso o SQLite varre a tabela inteira
+        somas = con.execute('SELECT v.dim, v.nome, v.pais, t.s FROM (SELECT valor_id, SUM(imp) s FROM escolhido CROSS JOIN detalhe USING(pedido_id) '
                             'GROUP BY valor_id) t JOIN valor v ON v.id=t.valor_id ORDER BY t.s DESC').fetchall()
         lotes = {d: [a, b] for d, a, b in con.execute('SELECT dim, MIN(inicio), MAX(fim) FROM lote GROUP BY dim')}
     saida, paises = {}, {}

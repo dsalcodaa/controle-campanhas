@@ -20,6 +20,11 @@ Na campanha: **Imprimir relatório** (resumo, resumo com uma página por portal,
 O valor vem da PI em PDF com o mesmo número e agência. Sem PDF, digite em "Ver pedido", na campanha: fica salvo e reimportar o GAM não apaga.
 CPM = valor negociado / impressões x 1.000. CPC = valor negociado / cliques.
 
+## Versão on-line
+`python publicar.py --enviar` gera e publica uma cópia só de consulta no GitHub Pages, com os dados criptografados.
+A senha fica em `dados/senha-online.txt`. Para trocar, apague o arquivo e publique de novo.
+E-mail, telefone, observação, PDFs e a tela Conferir não vão. Precisa de `pip install cryptography`.
+
 ## Público (relatórios de detalhe do Ad Manager)
 Navegador, Sistema operacional, Categoria de dispositivo, Dia da semana, Cidade (com País e ID da cidade), Tamanho do criativo renderizado e Bloco de anúncios.
 Colunas obrigatórias: ID do pedido e Total de impressões. Exportar em XLSX com "Incluir propriedades do relatório" (de lá sai o período).
